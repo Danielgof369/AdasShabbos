@@ -7,7 +7,7 @@ import "./globals.css";
 
 const frank = Frank_Ruhl_Libre({ subsets: ["latin", "hebrew"], variable: "--font-frank" });
 
-const description = "Six weeks. One small, practical step in kedusha for everyone in the family.";
+const description = "Eight weeks of Shovavim. One small, practical step in kedusha for everyone in the family.";
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl()),
   title: { default: `${SITE.name} | ${SITE.shul}`, template: `%s | ${SITE.name}` },

@@ -55,7 +55,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
                   >
                     {w.letter}
                   </span>
-                  <span className={`text-[0.7rem] sm:text-sm ${now ? "font-semibold text-gold-soft" : "text-cream/75"}`} dir="ltr">
+                  <span className={`sr-only sm:not-sr-only sm:text-sm ${now ? "font-semibold text-gold-soft" : "text-cream/75"}`} dir="ltr">
                     {w.name}
                   </span>
                 </li>
@@ -64,7 +64,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           </ol>
           {!over && (
             <p className="mt-5 text-sm text-cream/80">
-              This is week {cur} of {WEEKS.length}
+              This is week {cur} of {WEEKS.length}, Parshas {WEEKS[cur - 1].name}
               {cur > 1 ? ". It’s not too late to start." : "."}
             </p>
           )}

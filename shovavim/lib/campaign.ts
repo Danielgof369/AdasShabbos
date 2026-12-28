@@ -27,7 +27,9 @@ const PARSHIYOS = [
   { name: "Tetzaveh", letter: "ת", hebrew: "תצוה" },
 ];
 
-const DEFAULT_DATES = "2027-01-02,2027-01-09,2027-01-16,2027-01-23,2027-01-30,2027-02-06";
+// 5787 is a leap year, so Shovavim Tat: eight weeks, through Tetzaveh.
+const DEFAULT_DATES =
+  "2027-01-02,2027-01-09,2027-01-16,2027-01-23,2027-01-30,2027-02-06,2027-02-13,2027-02-20";
 
 export type Week = {
   n: number;

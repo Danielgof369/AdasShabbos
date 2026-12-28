@@ -6,11 +6,13 @@ import { cleanEmail, cleanName } from "../lib/validate";
 const at = (s: string) => new Date(`${s}-08:00`);
 
 test("weeks turn over on Motzei Shabbos, not before", () => {
-  assert.equal(WEEKS.length, 6);
+  assert.equal(WEEKS.length, 8);
   assert.equal(currentWeek(at("2026-12-28T12:00:00")), 1);
   assert.equal(currentWeek(at("2027-01-02T18:59:00")), 1);
   assert.equal(currentWeek(at("2027-01-02T19:00:00")), 2);
   assert.equal(currentWeek(at("2027-02-06T19:00:00")), 7);
+  assert.equal(currentWeek(at("2027-02-20T19:00:00")), 9);
+  assert.equal(WEEKS[7].name, "Tetzaveh");
 });
 
 test("check-ins never open during Shabbos and close on time", () => {
@@ -18,8 +20,8 @@ test("check-ins never open during Shabbos and close on time", () => {
   assert.deepEqual(openWeeks(at("2027-01-02T19:00:00")), [1]);
   assert.deepEqual(openWeeks(at("2027-01-09T20:00:00")), [1, 2]);
   assert.deepEqual(openWeeks(at("2027-01-12T09:00:00")), [2]);
-  assert.deepEqual(openWeeks(at("2027-02-19T09:00:00")), [6]);
-  assert.deepEqual(openWeeks(at("2027-02-22T09:00:00")), []);
+  assert.deepEqual(openWeeks(at("2027-03-05T09:00:00")), [8]);
+  assert.deepEqual(openWeeks(at("2027-03-08T09:00:00")), []);
 });
 
 test("children never match adult items", () => {

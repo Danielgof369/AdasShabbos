@@ -31,7 +31,8 @@ database, its own Vercel project, its own domain.
    Check that your plan's daily limit covers one email per person.
 5. Sign up yourself and confirm that the email arrives.
 
-For all eight weeks (through Tetzaveh), set `CAMPAIGN_SHABBOS_DATES` as shown in `.env.example`.
+5787 is a leap year, so the campaign runs eight weeks (Shovavim Tat), Shemos through
+Tetzaveh. For another year, set `CAMPAIGN_SHABBOS_DATES` (see `.env.example`).
 
 ## Development
 

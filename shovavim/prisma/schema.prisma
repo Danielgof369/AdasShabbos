@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Family {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  people    Person[]
+}
+
+/// Anyone with their own email has their own private page. A child without an
+/// email is looked after from the parents' kids page.
+model Person {
+  id         String       @id @default(cuid())
+  token      String       @unique
+  familyId   String
+  family     Family       @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  firstName  String
+  isChild    Boolean      @default(false)
+  email      String?      @unique
+  emailOptIn Boolean      @default(true)
+  /// Null = invited by a family member but hasn't chosen anything yet.
+  joinedAt   DateTime?
+  lastLinkAt DateTime?
+  createdAt  DateTime     @default(now())
+  commitments Commitment[]
+  sends      SendLog[]
+
+  @@index([familyId])
+}
+
+model Option {
+  id        String  @id @default(cuid())
+  /// yisrael | bayis | machshava
+  pillar    String
+  title     String
+  detail    String  @default("")
+  /// Optional question for the specifics, e.g. "Which bracha?"
+  notePrompt String?
+  /// adult | child | both
+  audience  String  @default("adult")
+  sortOrder Int     @default(0)
+  active    Boolean @default(false)
+  commitments Commitment[]
+}
+
+model Commitment {
+  id          String    @id @default(cuid())
+  personId    String
+  person      Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  optionId    String?
+  option      Option?   @relation(fields: [optionId], references: [id])
+  customTitle String?
+  note        String?
+  startWeek   Int
+  droppedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  checkins    Checkin[]
+
+  @@index([personId])
+}
+
+/// days = how many days that week the commitment was kept (0-7). This one
+/// question fits both doing something and refraining from something.
+model Checkin {
+  commitmentId String
+  commitment   Commitment @relation(fields: [commitmentId], references: [id], onDelete: Cascade)
+  week         Int
+  days         Int
+  updatedAt    DateTime   @updatedAt
+
+  @@id([commitmentId, week])
+}
+
+model WeekNote {
+  week Int    @id
+  text String
+}
+
+model SendLog {
+  personId String
+  person   Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  kind     String
+  week     Int
+  sentAt   DateTime @default(now())
+
+  @@id([personId, kind, week])
+}

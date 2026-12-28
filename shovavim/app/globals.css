@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #faf7f0;
+  --color-parchment: #e9e1cf;
+  --color-navy: #1c3350;
+  --color-navy-deep: #12233a;
+  --color-gold: #c19a3d;
+  --color-gold-soft: #dcc07a;
+  --color-gold-pale: #f3ead0;
+  --color-ink: #2a2d33;
+  --color-ink-soft: #566070;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+.font-display {
+  font-family: var(--font-frank), Georgia, serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-parchment bg-white p-5 sm:p-6;
+  }
+  .field {
+    @apply w-full rounded-lg border border-[#8b8778] bg-white px-4 py-3 text-base text-ink;
+  }
+  .btn {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg bg-gold px-6 py-3 text-center font-semibold text-navy-deep hover:bg-gold-soft disabled:cursor-default disabled:opacity-60;
+  }
+  .btn-quiet {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-navy/40 px-4 py-2 text-center font-medium text-navy hover:bg-gold-pale;
+  }
+  .link {
+    @apply cursor-pointer text-navy underline underline-offset-4 hover:text-navy-deep;
+  }
+  .error {
+    @apply rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800;
+  }
+}

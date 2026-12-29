@@ -8,6 +8,13 @@ import { cleanText } from "@/lib/validate";
 import { grantAdmin, isAdmin, revokeAdmin } from "@/lib/session";
 import { runReminders } from "@/lib/reminders";
 
+const lines = (v: unknown) =>
+  String(v ?? "")
+    .split("\n")
+    .map((l) => cleanText(l, 120))
+    .filter(Boolean)
+    .slice(0, 10);
+
 async function guard() {
   if (!(await isAdmin())) redirect("/admin");
 }
@@ -35,6 +42,8 @@ export async function saveOptionAction(form: FormData) {
     audience,
     detail: cleanText(form.get("detail"), 400),
     notePrompt: cleanText(form.get("notePrompt"), 80) || null,
+    ideas: lines(form.get("ideas")),
+    childIdeas: lines(form.get("childIdeas")),
     active: form.get("active") === "on",
   };
   if (id) await prisma.option.update({ where: { id }, data });

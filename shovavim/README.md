@@ -16,6 +16,8 @@ database, its own Vercel project, its own domain.
 - `/admin`: edit the list, write the weekly message, see totals, send reminders.
   It shows how many people hold each commitment, never who.
   (Whoever has the database password could still look, so keep that to one person.)
+- Most items have tap-to-choose examples, separate for adults and children,
+  editable in `/admin`. Sensitive items take no free text, only an example.
 - Rabbi Revah's 11 items are live. Nine extra ideas are hidden until switched on.
 
 ## Launch

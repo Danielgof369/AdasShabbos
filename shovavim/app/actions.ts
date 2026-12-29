@@ -33,10 +33,13 @@ async function resolvePicks(picks: Pick[], isChild: boolean) {
       const o = options.get(String(p.optionId));
       if (!o || !audienceFits(o.audience, isChild)) return null;
       if (out.some((x) => x.optionId === o.id)) continue;
+      // Items without a question (the sensitive ones) accept only a listed example.
+      const note = cleanText(p.note, 120);
+      const examples = isChild ? o.childIdeas : o.ideas;
       out.push({
         optionId: o.id,
         customTitle: null,
-        note: (o.notePrompt && cleanText(p.note, 120)) || null,
+        note: o.notePrompt || examples.includes(note) ? note || null : null,
         startWeek,
       });
     } else {

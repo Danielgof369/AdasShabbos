@@ -8,7 +8,7 @@ import { loginAction, logoutAction, removeFamilyAction, runAction, saveNoteActio
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin", robots: { index: false } };
 
-type Opt = { id: string; pillar: string; title: string; detail: string; notePrompt: string | null; audience: string; active: boolean };
+type Opt = { id: string; pillar: string; title: string; detail: string; notePrompt: string | null; audience: string; active: boolean; ideas: string[]; childIdeas: string[] };
 
 function OptionForm({ o }: { o?: Opt }) {
   return (
@@ -18,6 +18,8 @@ function OptionForm({ o }: { o?: Opt }) {
       <label className="block text-sm">Description<textarea name="detail" rows={3} maxLength={400} defaultValue={o?.detail} className="field mt-1" /></label>
       <label className="block text-sm">Question for specifics (optional)<input name="notePrompt" maxLength={80} defaultValue={o?.notePrompt ?? ""} className="field mt-1" /></label>
       <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm">Examples for adults, one per line<textarea name="ideas" rows={5} defaultValue={o?.ideas.join("\n")} className="field mt-1" /></label>
+        <label className="block text-sm">Examples for children, one per line<textarea name="childIdeas" rows={5} defaultValue={o?.childIdeas.join("\n")} className="field mt-1" /></label>
         <label className="block text-sm">Area
           <select name="pillar" defaultValue={o?.pillar} className="field mt-1">
             {PILLARS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}

@@ -10,6 +10,8 @@ export type OptionLite = {
   detail: string;
   notePrompt: string | null;
   audience: string;
+  ideas: string[];
+  childIdeas: string[];
 };
 
 /** Choose from the list. `picks` is owned by the parent form. */
@@ -48,6 +50,9 @@ export default function Picker({
             <div className="space-y-2">
               {list.map((o) => {
                 const pick = picks.find((p) => p.optionId === o.id);
+                const ideas = isChild ? o.childIdeas : o.ideas;
+                const setNote = (note: string) =>
+                  onChange(picks.map((p) => (p.optionId === o.id ? { ...p, note } : p)));
                 return (
                   <div key={o.id}>
                     <label className={row(!!pick)}>
@@ -57,6 +62,29 @@ export default function Picker({
                         <span className="mt-0.5 block text-sm text-ink-soft">{o.detail}</span>
                       </span>
                     </label>
+                    {pick && ideas.length > 0 && (
+                      <div role="group" aria-label={`Examples for ${o.title}`} className="mt-3">
+                        <p className="text-sm text-ink-soft">
+                          Make it specific. Tap one{o.notePrompt ? " or write your own" : ", or decide privately"}:
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {ideas.map((idea) => {
+                            const on = pick.note === idea;
+                            return (
+                              <button
+                                key={idea}
+                                type="button"
+                                aria-pressed={on}
+                                onClick={() => setNote(on ? "" : idea)}
+                                className={`min-h-11 cursor-pointer rounded-lg border px-3 py-2 text-left text-sm ${on ? "border-navy bg-navy text-cream" : "border-[#8b8778] bg-white text-navy hover:bg-gold-pale"}`}
+                              >
+                                {idea}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                     {pick && o.notePrompt && (
                       <label className="mt-2 block text-sm text-ink-soft">
                         {o.notePrompt} (optional)
@@ -64,9 +92,7 @@ export default function Picker({
                           className="field mt-1"
                           maxLength={120}
                           value={pick.note ?? ""}
-                          onChange={(e) =>
-                            onChange(picks.map((p) => (p.optionId === o.id ? { ...p, note: e.target.value } : p)))
-                          }
+                          onChange={(e) => setNote(e.target.value)}
                         />
                       </label>
                     )}

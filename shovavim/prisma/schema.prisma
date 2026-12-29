@@ -43,6 +43,9 @@ model Option {
   detail    String  @default("")
   /// Optional question for the specifics, e.g. "Which bracha?"
   notePrompt String?
+  /// Concrete examples to tap. Children only ever see childIdeas.
+  ideas      String[] @default([])
+  childIdeas String[] @default([])
   /// adult | child | both
   audience  String  @default("adult")
   sortOrder Int     @default(0)

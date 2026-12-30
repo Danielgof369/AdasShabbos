@@ -1,5 +1,6 @@
 import { campaignOver, currentWeek, openWeeks, WEEKS } from "@/lib/campaign";
 import { dropCommitmentAction } from "@/app/actions";
+import { Lamp } from "@/components/art";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import CheckinRow from "@/components/CheckinRow";
 import AddPicks from "@/components/AddPicks";
@@ -32,7 +33,7 @@ export default function PersonPanel({
         const due = open.filter((w) => w >= c.startWeek);
         return (
           <article key={c.id} className="card">
-            <h3 className="font-display text-xl text-navy">{title}</h3>
+            <h3 className="font-display text-2xl text-navy">{title}</h3>
             {c.option?.detail && <p className="mt-1 text-sm text-ink-soft">{c.option.detail}</p>}
             {c.note && <p className="mt-2 font-medium">{c.note}</p>}
 
@@ -51,18 +52,17 @@ export default function PersonPanel({
               </p>
             )}
 
-            <ol dir="rtl" className="mt-5 flex gap-1.5" aria-label="Days kept each week">
+            <ol dir="rtl" className="mt-6 grid grid-cols-8 gap-1 rounded-2xl bg-cream px-1 py-3" aria-label="Days kept each week">
               {WEEKS.map((w) => {
                 const days = c.checkins.find((k) => k.week === w.n)?.days;
                 return (
-                  <li key={w.n} className="flex-1 text-center">
-                    <span
-                      className={`block rounded py-1 text-sm font-semibold ${days === undefined ? "bg-parchment/50 text-ink-soft" : "bg-gold-pale text-navy-deep"}`}
-                    >
+                  <li key={w.n} className="text-center">
+                    <Lamp days={days} />
+                    <span aria-hidden lang="he" className="font-display text-lg text-navy">{w.letter}</span>
+                    <span className={`block text-sm ${days === undefined ? "text-ink-soft" : "font-semibold text-navy-deep"}`}>
                       <span className="sr-only">{w.name}: </span>
                       {days === undefined ? <><span aria-hidden>·</span><span className="sr-only">no check-in</span></> : days}
                     </span>
-                    <span aria-hidden lang="he" className="font-display text-ink-soft">{w.letter}</span>
                   </li>
                 );
               })}

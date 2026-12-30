@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Frank_Ruhl_Libre } from "next/font/google";
+import { Assistant, Frank_Ruhl_Libre } from "next/font/google";
 import { baseUrl, SITE } from "@/lib/campaign";
 import { getMe } from "@/lib/session";
 import "./globals.css";
 
 const frank = Frank_Ruhl_Libre({ subsets: ["latin", "hebrew"], variable: "--font-frank" });
+const assistant = Assistant({ subsets: ["latin", "hebrew"], variable: "--font-assistant" });
 
 const description = "Eight weeks of Shovavim. One small, practical step in kedusha for everyone in the family.";
 export const metadata: Metadata = {
@@ -18,10 +19,10 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const me = await getMe();
   return (
-    <html lang="en" className={frank.variable}>
+    <html lang="en" className={`${frank.variable} ${assistant.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">
         <header className="bg-navy-deep text-cream">
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
             <Link href="/" className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-white.png" alt={SITE.shul} width={61} height={32} />
@@ -33,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         </header>
         <main className="flex-1">{children}</main>
-        <footer className="bg-navy-deep px-4 py-8 text-center text-sm text-cream/80">
+        <footer className="bg-navy-deep px-4 py-10 text-center text-cream/85">
           {SITE.shul}, {SITE.city}
         </footer>
       </body>

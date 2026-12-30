@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { canManage, requireMe } from "@/lib/session";
 import { deleteMeAction, signOutAction } from "@/app/actions";
+import { PageTop } from "@/components/art";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 
 export const metadata = { title: "My page" };
@@ -15,8 +16,9 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ new
   const separate = family.filter((p) => p.id !== me.id && !canManage(me, p));
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 px-4 py-10">
-      <h1 className="font-display text-4xl text-navy">{q.new ? `You’re in, ${me.firstName}` : `Hello, ${me.firstName}`}</h1>
+    <>
+      <PageTop title={q.new ? `You’re in, ${me.firstName}` : `Hello, ${me.firstName}`} />
+      <div className="mx-auto max-w-2xl space-y-6 px-4 pb-16 pt-4">
       {q.new &&
         (q.mail === "0" ? (
           <p role="alert" className="error">
@@ -26,12 +28,12 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ new
         ) : (
           <p role="status" className="card">We’ve emailed your personal link. That’s how you’ll get back here after Shabbos.</p>
         ))}
-      <Link href="/me/private" className="card block hover:border-gold">
+      <Link href="/me/private" className="card block hover:ring-2 hover:ring-gold">
         <span className="font-display text-2xl text-navy">My commitments</span>
         <span className="mt-1 block text-ink-soft">Only you can see these.</span>
       </Link>
       {kids.length > 0 && (
-        <Link href="/me/kids" className="card block hover:border-gold">
+        <Link href="/me/kids" className="card block hover:ring-2 hover:ring-gold">
           <span className="font-display text-2xl text-navy">The children</span>
           <span className="mt-1 block text-ink-soft">{kids.map((k) => k.firstName).join(", ")}. Open this one together.</span>
         </Link>
@@ -59,6 +61,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ new
           </ConfirmSubmit>
         </form>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

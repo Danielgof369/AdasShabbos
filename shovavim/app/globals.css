@@ -1,19 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #faf7f0;
-  --color-parchment: #e9e1cf;
-  --color-navy: #1c3350;
-  --color-navy-deep: #12233a;
-  --color-gold: #c19a3d;
-  --color-gold-soft: #dcc07a;
-  --color-gold-pale: #f3ead0;
-  --color-ink: #2a2d33;
-  --color-ink-soft: #566070;
-  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --color-cream: #fff8ee;
+  --color-parchment: #eadccb;
+  --color-navy: #2e2a68;
+  --color-navy-deep: #10153a;
+  --color-gold: #f5a93b;
+  --color-gold-soft: #ffd27a;
+  --color-gold-pale: #ffe9c4;
+  --color-ink: #2b2740;
+  --color-ink-soft: #5f5870;
+  --font-body: var(--font-assistant), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 body {
+  color-scheme: light;
+  font-size: 1.0625rem;
   background: var(--color-cream);
   color: var(--color-ink);
   font-family: var(--font-body);
@@ -28,18 +30,39 @@ body {
   outline-offset: 2px;
 }
 
+.flicker {
+  transform-origin: 0 0;
+  animation: flicker 2.6s ease-in-out infinite;
+}
+.flicker-b {
+  animation-duration: 3.1s;
+  animation-delay: -1s;
+}
+.flicker-c {
+  animation-duration: 3.7s;
+  animation-delay: -2s;
+}
+@keyframes flicker {
+  0%, 100% { transform: none; }
+  30% { transform: scale(0.95, 1.05) skewX(1.5deg); }
+  65% { transform: scale(1.03, 0.95) skewX(-2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flicker { animation: none; }
+}
+
 @layer components {
   .card {
-    @apply rounded-2xl border border-parchment bg-white p-5 sm:p-6;
+    @apply rounded-3xl bg-white p-5 shadow-[0_18px_44px_-26px_rgba(60,30,60,0.5)] sm:p-7;
   }
   .field {
     @apply w-full rounded-lg border border-[#8b8778] bg-white px-4 py-3 text-base text-ink;
   }
   .btn {
-    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg bg-gold px-6 py-3 text-center font-semibold text-navy-deep hover:bg-gold-soft disabled:cursor-default disabled:opacity-60;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-gold px-8 py-3 text-center font-semibold text-navy-deep hover:bg-gold-soft disabled:cursor-default disabled:opacity-60;
   }
   .btn-quiet {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-navy/40 px-4 py-2 text-center font-medium text-navy hover:bg-gold-pale;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-navy/50 bg-white px-5 py-2 text-center font-medium text-navy hover:bg-gold-pale;
   }
   .link {
     @apply cursor-pointer text-navy underline underline-offset-4 hover:text-navy-deep;

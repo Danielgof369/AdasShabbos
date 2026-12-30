@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { PageTop } from "@/components/art";
 import { unsubscribeAction } from "@/app/actions";
 
 export const metadata = { title: "Emails" };
@@ -7,8 +8,9 @@ export default async function Unsubscribe({ params }: { params: Promise<{ token:
   const { token } = await params;
   const p = await prisma.person.findUnique({ where: { token }, select: { emailOptIn: true } });
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="font-display text-4xl text-navy">Emails</h1>
+    <>
+      <PageTop title="Emails" />
+      <div className="mx-auto max-w-2xl px-4 pb-16 pt-4">
       {!p ? (
         <p className="mt-3">This link doesn’t match anyone, so there’s nothing to stop.</p>
       ) : (
@@ -23,6 +25,7 @@ export default async function Unsubscribe({ params }: { params: Promise<{ token:
           <button className={p.emailOptIn ? "btn" : "btn-quiet"}>{p.emailOptIn ? "Stop the emails" : "Turn them back on"}</button>
         </form>
       )}
-    </div>
+      </div>
+    </>
   );
 }

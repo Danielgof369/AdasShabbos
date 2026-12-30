@@ -37,7 +37,7 @@ export default function Picker({
         : [...picks, id ? { optionId: id } : { optionId: null, customTitle: "" }]
     );
   const row = (on: boolean) =>
-    `flex cursor-pointer gap-3 rounded-lg border p-3.5 ${on ? "border-gold bg-gold-pale" : "border-parchment bg-white hover:border-gold"}`;
+    `flex cursor-pointer gap-3 rounded-2xl border p-4 ${on ? "border-gold bg-gold-pale" : "border-parchment bg-white hover:border-gold hover:bg-cream"}`;
 
   return (
     <div className="space-y-6">
@@ -46,7 +46,7 @@ export default function Picker({
         if (!list.length) return null;
         return (
           <fieldset key={pillar.id}>
-            <legend className="mb-2 font-display text-lg text-navy">{pillar.name}</legend>
+            <legend className="mb-2 font-display text-xl text-navy">{pillar.name}</legend>
             <div className="space-y-2">
               {list.map((o) => {
                 const pick = picks.find((p) => p.optionId === o.id);
@@ -76,7 +76,7 @@ export default function Picker({
                                 type="button"
                                 aria-pressed={on}
                                 onClick={() => setNote(on ? "" : idea)}
-                                className={`min-h-11 cursor-pointer rounded-lg border px-3 py-2 text-left text-sm ${on ? "border-navy bg-navy text-cream" : "border-[#8b8778] bg-white text-navy hover:bg-gold-pale"}`}
+                                className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-left text-sm ${on ? "border-navy bg-navy text-cream" : "border-[#8b8778] bg-white text-navy hover:bg-gold-pale"}`}
                               >
                                 {idea}
                               </button>

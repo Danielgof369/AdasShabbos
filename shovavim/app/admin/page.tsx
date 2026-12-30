@@ -112,7 +112,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {options.map((o) => (
           <details key={o.id} className="border-t border-parchment py-3">
             <summary className="cursor-pointer">
-              {o.title} <span className="text-sm text-ink-soft">({o.active ? o._count.commitments : "hidden"}, {o.audience === "both" ? "everyone" : o.audience === "child" ? "children" : "adults"})</span>
+              {o.title} <span className="text-sm text-ink-soft">({!o.active ? "hidden" : o._count.commitments < 5 ? "fewer than 5" : o._count.commitments}, {o.audience === "both" ? "everyone" : o.audience === "child" ? "children" : "adults"})</span>
             </summary>
             <OptionForm o={o} />
           </details>

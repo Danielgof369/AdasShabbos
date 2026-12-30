@@ -55,7 +55,7 @@ export default function CheckinRow({
             type="button"
             aria-pressed={value === d}
             onClick={() => choose(d)}
-            className={`min-h-11 cursor-pointer rounded-lg border font-semibold ${value === d ? "border-navy bg-navy text-cream" : "border-[#8b8778] bg-white text-navy hover:bg-gold-pale"}`}
+            className={`min-h-11 cursor-pointer rounded-xl border text-lg font-semibold ${value === d ? "border-navy bg-navy text-cream" : "border-[#8b8778] bg-white text-navy hover:bg-gold-pale"}`}
           >
             {d}
           </button>

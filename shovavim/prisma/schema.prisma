@@ -19,6 +19,8 @@ model Family {
 model Person {
   id         String       @id @default(cuid())
   token      String       @unique
+  /// Opens the home-screen check-in page, which can mark days and nothing else.
+  quickKey   String?      @unique
   familyId   String
   family     Family       @relation(fields: [familyId], references: [id], onDelete: Cascade)
   firstName  String
@@ -69,16 +71,18 @@ model Commitment {
   @@index([personId])
 }
 
-/// days = how many days that week the commitment was kept (0-7). This one
-/// question fits both doing something and refraining from something.
+/// One row per day marked. "Did you keep it?" fits both doing something and
+/// refraining from something. No row = that day was never marked.
 model Checkin {
   commitmentId String
   commitment   Commitment @relation(fields: [commitmentId], references: [id], onDelete: Cascade)
+  /// Los Angeles calendar date, e.g. 2027-01-03
+  day          String
   week         Int
-  days         Int
+  kept         Boolean
   updatedAt    DateTime   @updatedAt
 
-  @@id([commitmentId, week])
+  @@id([commitmentId, day])
 }
 
 model WeekNote {

@@ -110,7 +110,7 @@ export default function SignupForm({ options }: { options: OptionLite[] }) {
       {error && <p role="alert" className="error">{error}</p>}
       <button className="btn w-full text-lg" disabled={busy}>{busy ? "Signing up…" : "Sign up"}</button>
       <p className="text-center text-sm text-ink-soft">
-        We’ll email you twice a week until Shovavim ends. You can stop anytime.
+        We’ll email you up to twice a week until Shovavim ends. You can stop anytime.
       </p>
     </form>
   );

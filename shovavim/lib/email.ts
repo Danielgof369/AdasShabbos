@@ -56,7 +56,7 @@ export function sendWelcome(p: { email: string | null; token: string; firstName:
   return sendEmail(
     p,
     "Your page is ready",
-    `Hi ${p.firstName},\n\nThank you for joining ${SITE.name}. This is your personal link. Please don't forward it, because it opens your page:\n${personalLink(p.token)}\n\nWe'll write twice a week: a check-in on Sunday and a short note midweek.`
+    `Hi ${p.firstName},\n\nThank you for joining ${SITE.name}. This is your personal link. Please don't forward it, because it opens your page:\n${personalLink(p.token)}\n\nYou can mark each day there, or put a daily check-in on your phone's home screen. We'll write at most twice a week: on Sunday if last week has days to fill in, and a short note midweek.`
   );
 }
 

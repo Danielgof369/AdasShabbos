@@ -1,8 +1,8 @@
-import { campaignOver, currentWeek, openWeeks, WEEKS } from "@/lib/campaign";
+import { campaignOver, dayOf, daysKept, isShabbos, weekBlocks, WEEKS } from "@/lib/campaign";
 import { dropCommitmentAction } from "@/app/actions";
 import { Lamp } from "@/components/art";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
-import CheckinRow from "@/components/CheckinRow";
+import DayMarks from "@/components/DayMarks";
 import AddPicks from "@/components/AddPicks";
 import type { OptionLite } from "@/components/Picker";
 
@@ -13,7 +13,8 @@ export type PanelCommitment = {
   note: string | null;
   startWeek: number;
   option: { title: string; detail: string } | null;
-  checkins: { week: number; days: number }[];
+  createdAt: Date;
+  checkins: { day: string; week: number; kept: boolean }[];
 };
 
 export default function PersonPanel({
@@ -23,38 +24,31 @@ export default function PersonPanel({
   person: { id: string; isChild: boolean; commitments: PanelCommitment[] };
   options: OptionLite[];
 }) {
-  const open = openWeeks();
-  const cur = currentWeek();
+  const today = dayOf();
   const over = campaignOver();
   return (
     <div className="space-y-5">
       {person.commitments.map((c) => {
         const title = c.option?.title ?? c.customTitle;
-        const due = open.filter((w) => w >= c.startWeek);
+        const blocks = weekBlocks(c);
         return (
           <article key={c.id} className="card">
             <h3 className="font-display text-2xl text-navy">{title}</h3>
             {c.option?.detail && <p className="mt-1 text-sm text-ink-soft">{c.option.detail}</p>}
             {c.note && <p className="mt-2 font-medium">{c.note}</p>}
 
-            {due.map((w) => (
-              <CheckinRow
-                key={w}
-                commitmentId={c.id}
-                week={w}
-                parsha={WEEKS[w - 1].name}
-                days={c.checkins.find((k) => k.week === w)?.days ?? null}
-              />
+            {blocks.map((b) => (
+              <DayMarks key={`${b.week}-${today}`} commitmentId={c.id} block={b} today={today} />
             ))}
-            {due.length === 0 && !over && (
-              <p className="mt-4 text-sm">
-                Your first check-in opens Motzei Shabbos, {WEEKS[Math.max(cur, c.startWeek) - 1].label}.
+            {!blocks.length && !over && (
+              <p className="mt-4">
+                {isShabbos() ? "Good Shabbos. You can mark today after Shabbos, from 7:00 pm." : "You can mark your first day on Sunday."}
               </p>
             )}
 
             <ol dir="rtl" className="mt-6 grid grid-cols-8 gap-1 rounded-2xl bg-cream px-1 py-3" aria-label="Days kept each week">
               {WEEKS.map((w) => {
-                const days = c.checkins.find((k) => k.week === w.n)?.days;
+                const days = daysKept(c.checkins, w.n);
                 return (
                   <li key={w.n} className="text-center">
                     <Lamp days={days} />

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { canManage, requireMe } from "@/lib/session";
-import { deleteMeAction, signOutAction } from "@/app/actions";
+import { deleteMeAction, openQuickAction, resetQuickAction, signOutAction } from "@/app/actions";
 import { PageTop } from "@/components/art";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 
@@ -26,7 +26,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ new
             new link. Anyone you invited can do the same with their own email.
           </p>
         ) : (
-          <p role="status" className="card">We’ve emailed your personal link. That’s how you’ll get back here after Shabbos.</p>
+          <p role="status" className="card">We’ve emailed your personal link. That’s how you’ll get back here.</p>
         ))}
       <Link href="/me/private" className="card block hover:ring-2 hover:ring-gold">
         <span className="font-display text-2xl text-navy">My commitments</span>
@@ -38,6 +38,23 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ new
           <span className="mt-1 block text-ink-soft">{kids.map((k) => k.firstName).join(", ")}. Open this one together.</span>
         </Link>
       )}
+      <section className="rounded-3xl bg-gold-pale p-5 sm:p-7">
+        <h2 className="font-display text-2xl text-navy">Check in from your phone</h2>
+        <p className="mt-1">
+          A page for your home screen that asks one thing: did you keep it today? It never shows what you chose, so it
+          stays open without signing in.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-5">
+          <form action={openQuickAction}><button className="btn">{me.quickKey ? "Open daily check-in" : "Set it up"}</button></form>
+          {me.quickKey && (
+            <form action={resetQuickAction}>
+              <ConfirmSubmit className="link text-sm" message="Turn off the daily check-in page? Any icon you made will stop working.">
+                Turn it off
+              </ConfirmSubmit>
+            </form>
+          )}
+        </div>
+      </section>
       {separate.length > 0 && (
         <section>
           <h2 className="font-semibold text-navy">Also in the {me.family.name} family</h2>

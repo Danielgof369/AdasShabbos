@@ -8,16 +8,19 @@ database, its own Vercel project, its own domain.
 
 - One person signs up and can add the family. Every adult, and any child with
   an email, gets their own private link. Younger children are managed by parents.
-- **Check-in:** "How many days did you keep it?", 0 to 7. The same question works
-  for doing something and for refraining from something.
-- Weeks turn over at 7pm on Motzei Shabbos (Los Angeles). Check-ins stay open
-  8 days, or 14 after the last week.
-- Emails: check-in on Sunday, a note on Wednesday. They never name a commitment.
+- **Daily check-in:** "Did you keep it today?", yes or no. The same question works
+  for doing something and for refraining from something. Nothing can be marked from
+  Friday 4:30pm until 7pm on Motzei Shabbos (Los Angeles).
+- Weeks turn over at 7pm on Motzei Shabbos. A finished week can still be filled in
+  for 8 days, or 14 after the last week.
+- **Home screen:** `/q/<key>` is a check-in page people can add to their phone. It needs
+  no sign-in, so its key can only mark days, and it never shows a name or a commitment.
+- Emails: on Sunday to anyone with unmarked days, a note on Wednesday. They never name a commitment.
 - `/admin`: edit the list, write the weekly message, see totals, send reminders.
-  It shows how many people hold each commitment, never who.
+  It shows how many people hold each commitment (nothing exact under five), never who.
   (Whoever has the database password could still look, so keep that to one person.)
 - Most items have tap-to-choose examples, separate for adults and children,
-  editable in `/admin`. Sensitive items take no free text, only an example.
+  editable in `/admin`. People can also write their own.
 - Rabbi Revah's 11 items are live. Nine extra ideas are hidden until switched on.
 
 ## Launch

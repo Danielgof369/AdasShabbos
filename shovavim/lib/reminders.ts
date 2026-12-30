@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { currentWeek, openWeeks, WEEKS, SITE } from "@/lib/campaign";
+import { currentWeek, openWeeks, weekBlocks, WEEKS, SITE } from "@/lib/campaign";
 import { personalLink, sendEmail } from "@/lib/email";
 import { canManage } from "@/lib/session";
 
@@ -29,7 +29,7 @@ export async function runReminders(kind: Kind, now = new Date()): Promise<RunRes
       everyone
         .filter((q) => canManage(p, q))
         .flatMap((q) => q.commitments)
-        .some((c) => c.startWeek <= last && !c.checkins.some((k) => k.week === last));
+        .some((c) => weekBlocks(c, now).some((b) => b.week === last && b.days.some((d) => d.open && d.kept === null)));
     const link = personalLink(p.token);
     if (kind === "checkin") {
       if (!waiting) {
@@ -40,7 +40,7 @@ export async function runReminders(kind: Kind, now = new Date()): Promise<RunRes
       jobs.push({
         person: p,
         subject: "Gut voch: your weekly check-in",
-        body: `Hi ${p.firstName},\n\n${lastOne}How did last week go? It takes ten seconds:\n${link}\n\nWhatever the number is, it's a good number to report. Every day counted.`,
+        body: `Hi ${p.firstName},\n\n${lastOne}You have some days from last week that aren't marked yet. It takes ten seconds:\n${link}\n\nWhatever the answer is, it's a good one to give. Every day counted.`,
       });
     } else {
       jobs.push({
@@ -49,7 +49,7 @@ export async function runReminders(kind: Kind, now = new Date()): Promise<RunRes
         body:
           `Hi ${p.firstName},\n\nIt's the week of Parshas ${WEEKS[cur - 1].name}, week ${cur} of ${WEEKS.length} of ${SITE.name}.` +
           (noteText ? `\n\n${noteText}` : " Keep going. Today is a new day either way.") +
-          (waiting ? `\n\nLast week's check-in is still open:\n${link}` : `\n\nYour page:\n${link}`),
+          (waiting ? `\n\nYou can still fill in last week:\n${link}` : `\n\nYour page:\n${link}`),
       });
     }
   }

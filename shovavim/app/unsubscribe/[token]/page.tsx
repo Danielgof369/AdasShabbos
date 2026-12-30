@@ -17,8 +17,8 @@ export default async function Unsubscribe({ params }: { params: Promise<{ token:
         <form action={unsubscribeAction} className="mt-3 space-y-5">
           <p>
             {p.emailOptIn
-              ? "Stop the twice-weekly emails? You can still check in on the site."
-              : "You won’t get any more weekly emails."}
+              ? "Stop the reminder emails? You can still check in on the site."
+              : "You won’t get any more reminder emails."}
           </p>
           <input type="hidden" name="token" value={token} />
           <input type="hidden" name="on" value={p.emailOptIn ? "0" : "1"} />

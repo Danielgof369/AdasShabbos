@@ -14,6 +14,7 @@ CREATE TABLE "Family" (
 CREATE TABLE "Person" (
     "id" TEXT NOT NULL,
     "token" TEXT NOT NULL,
+    "quickKey" TEXT,
     "familyId" TEXT NOT NULL,
     "firstName" TEXT NOT NULL,
     "isChild" BOOLEAN NOT NULL DEFAULT false,
@@ -59,11 +60,12 @@ CREATE TABLE "Commitment" (
 -- CreateTable
 CREATE TABLE "Checkin" (
     "commitmentId" TEXT NOT NULL,
+    "day" TEXT NOT NULL,
     "week" INTEGER NOT NULL,
-    "days" INTEGER NOT NULL,
+    "kept" BOOLEAN NOT NULL,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
-    CONSTRAINT "Checkin_pkey" PRIMARY KEY ("commitmentId","week")
+    CONSTRAINT "Checkin_pkey" PRIMARY KEY ("commitmentId","day")
 );
 
 -- CreateTable
@@ -86,6 +88,9 @@ CREATE TABLE "SendLog" (
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Person_token_key" ON "Person"("token");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Person_quickKey_key" ON "Person"("quickKey");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Person_email_key" ON "Person"("email");

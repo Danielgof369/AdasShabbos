@@ -6,7 +6,7 @@ export async function getStats() {
   const [people, families, days] = await Promise.all([
     prisma.person.count({ where: joined }),
     prisma.family.count({ where: { people: { some: joined } } }),
-    prisma.checkin.aggregate({ _sum: { days: true } }),
+    prisma.checkin.count({ where: { kept: true } }),
   ]);
-  return { people, families, days: days._sum.days ?? 0 };
+  return { people, families, days };
 }

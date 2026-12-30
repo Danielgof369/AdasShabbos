@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { audienceFits, campaignOver, currentWeek, openWeeks } from "@/lib/campaign";
+import { audienceFits, campaignOver, currentWeek, isShabbos, weekBlocks } from "@/lib/campaign";
 import { cleanEmail, cleanName, cleanText } from "@/lib/validate";
 import { canManage, clearPerson, newToken, requireMe, setPerson } from "@/lib/session";
 import { sendInvite, sendLink, sendWelcome } from "@/lib/email";
@@ -33,13 +33,10 @@ async function resolvePicks(picks: Pick[], isChild: boolean) {
       const o = options.get(String(p.optionId));
       if (!o || !audienceFits(o.audience, isChild)) return null;
       if (out.some((x) => x.optionId === o.id)) continue;
-      // Items without a question (the sensitive ones) accept only a listed example.
-      const note = cleanText(p.note, 120);
-      const examples = isChild ? o.childIdeas : o.ideas;
       out.push({
         optionId: o.id,
         customTitle: null,
-        note: o.notePrompt || examples.includes(note) ? note || null : null,
+        note: cleanText(p.note, 120) || null,
         startWeek,
       });
     } else {
@@ -183,18 +180,37 @@ async function ownCommitment(commitmentId: string) {
   return c && canManage(me, c.person) ? c : null;
 }
 
-export async function checkinAction(commitmentId: string, week: number, days: number): Promise<Result> {
-  const c = await ownCommitment(commitmentId);
+/** With a quickKey (the home-screen page), only that person's own days can be marked. */
+export async function markDayAction(commitmentId: string, day: string, kept: boolean, quickKey?: string): Promise<Result> {
+  const c = quickKey
+    ? await prisma.commitment.findFirst({ where: { id: String(commitmentId), person: { quickKey: String(quickKey) } } })
+    : await ownCommitment(commitmentId);
   if (!c || c.droppedAt) return { error: "That check-in isn't yours to change." };
-  if (!Number.isInteger(days) || days < 0 || days > 7) return { error: "Choose 0 to 7 days." };
-  if (!openWeeks().includes(week) || week < c.startWeek) return { error: "That week's check-in is closed." };
+  if (typeof kept !== "boolean") return { error: "Choose yes or no." };
+  if (isShabbos()) return { error: "Check-ins open again after Shabbos, at 7:00 pm." };
+  const block = weekBlocks({ ...c, checkins: [] }).find((b) => b.days.some((d) => d.day === day && d.open));
+  if (!block) return { error: "That day isn't open for marking." };
   await prisma.checkin.upsert({
-    where: { commitmentId_week: { commitmentId: c.id, week } },
-    create: { commitmentId: c.id, week, days },
-    update: { days },
+    where: { commitmentId_day: { commitmentId: c.id, day } },
+    create: { commitmentId: c.id, day, week: block.week, kept },
+    update: { kept },
   });
   revalidatePath("/me", "layout");
   return { ok: "Saved" };
+}
+
+export async function openQuickAction() {
+  const me = await requireMe();
+  const key = me.quickKey ?? newToken();
+  if (!me.quickKey) await prisma.person.update({ where: { id: me.id }, data: { quickKey: key } });
+  redirect(`/q/${key}`);
+}
+
+/** Stops every home-screen icon made so far. */
+export async function resetQuickAction() {
+  const me = await requireMe();
+  await prisma.person.update({ where: { id: me.id }, data: { quickKey: null } });
+  revalidatePath("/me", "layout");
 }
 
 export async function dropCommitmentAction(form: FormData) {

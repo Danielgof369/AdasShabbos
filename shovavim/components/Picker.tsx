@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { audienceFits, PILLARS } from "@/lib/campaign";
 import type { Pick } from "@/app/actions";
 
@@ -29,6 +30,7 @@ export default function Picker({
   hide?: string[];
 }) {
   const mine = options.filter((o) => audienceFits(o.audience, isChild) && !hide.includes(o.id));
+  const [writing, setWriting] = useState<string[]>([]);
   const custom = picks.find((p) => p.optionId === null);
   const toggle = (id: string | null) =>
     onChange(
@@ -38,6 +40,9 @@ export default function Picker({
     );
   const row = (on: boolean) =>
     `flex cursor-pointer gap-3 rounded-2xl border p-4 ${on ? "border-gold bg-gold-pale" : "border-parchment bg-white hover:border-gold hover:bg-cream"}`;
+
+  const chip = (on: boolean) =>
+    `min-h-11 cursor-pointer rounded-full border px-4 py-2 text-left text-sm ${on ? "border-navy bg-navy text-cream" : "border-[#8b8778] bg-white text-navy hover:bg-gold-pale"}`;
 
   return (
     <div className="space-y-6">
@@ -51,50 +56,71 @@ export default function Picker({
               {list.map((o) => {
                 const pick = picks.find((p) => p.optionId === o.id);
                 const ideas = isChild ? o.childIdeas : o.ideas;
+                const own = writing.includes(o.id);
+                const setOwn = (on: boolean) => setWriting((w) => (on ? [...w, o.id] : w.filter((x) => x !== o.id)));
                 const setNote = (note: string) =>
                   onChange(picks.map((p) => (p.optionId === o.id ? { ...p, note } : p)));
                 return (
                   <div key={o.id}>
                     <label className={row(!!pick)}>
-                      <input type="checkbox" checked={!!pick} onChange={() => toggle(o.id)} className="mt-1 size-5 shrink-0 accent-navy" />
+                      <input type="checkbox" checked={!!pick} onChange={() => {
+                          setOwn(false);
+                          toggle(o.id);
+                        }} className="mt-1 size-5 shrink-0 accent-navy" />
                       <span>
                         <span className="block font-semibold text-navy">{o.title}</span>
                         <span className="mt-0.5 block text-sm text-ink-soft">{o.detail}</span>
                       </span>
                     </label>
-                    {pick && ideas.length > 0 && (
-                      <div role="group" aria-label={`Examples for ${o.title}`} className="mt-3">
-                        <p className="text-sm text-ink-soft">
-                          Make it specific. Tap one{o.notePrompt ? " or write your own" : ", or decide privately"}:
-                        </p>
+                    {pick && (
+                      <div role="group" aria-label={`Make it specific: ${o.title}`} className="mt-3">
+                        <p className="text-sm text-ink-soft">Make it specific, if you’d like. Tap one or write your own:</p>
                         <div className="mt-2 flex flex-wrap gap-2">
                           {ideas.map((idea) => {
-                            const on = pick.note === idea;
+                            const on = !own && pick.note === idea;
                             return (
                               <button
                                 key={idea}
                                 type="button"
                                 aria-pressed={on}
-                                onClick={() => setNote(on ? "" : idea)}
-                                className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-left text-sm ${on ? "border-navy bg-navy text-cream" : "border-[#8b8778] bg-white text-navy hover:bg-gold-pale"}`}
+                                onClick={() => {
+                                  setOwn(false);
+                                  setNote(on ? "" : idea);
+                                }}
+                                className={chip(on)}
                               >
                                 {idea}
                               </button>
                             );
                           })}
+                          <button
+                            type="button"
+                            aria-pressed={own}
+                            onClick={() => {
+                              setOwn(!own);
+                              setNote("");
+                            }}
+                            className={chip(own)}
+                          >
+                            Write my own
+                          </button>
                         </div>
+                        {own && (
+                          <label className="mt-3 block text-sm text-ink-soft">
+                            {o.notePrompt ?? "In your own words"}
+                            <input
+                              autoFocus
+                              className="field mt-1"
+                              maxLength={120}
+                              value={pick.note ?? ""}
+                              onChange={(e) => setNote(e.target.value)}
+                            />
+                            <span className="mt-1 block">
+                              {isChild ? "Parents and your child will see this on the children’s page." : "On the site, only you can see this."}
+                            </span>
+                          </label>
+                        )}
                       </div>
-                    )}
-                    {pick && o.notePrompt && (
-                      <label className="mt-2 block text-sm text-ink-soft">
-                        {o.notePrompt} (optional)
-                        <input
-                          className="field mt-1"
-                          maxLength={120}
-                          value={pick.note ?? ""}
-                          onChange={(e) => setNote(e.target.value)}
-                        />
-                      </label>
                     )}
                   </div>
                 );

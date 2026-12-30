@@ -61,11 +61,11 @@ export default async function Quick({ params }: Props) {
           ))
         )}
         {!list.length && <p className="card">You haven’t taken anything on yet.</p>}
+        <AddToHome />
         <p className="text-ink-soft">
           This page never says what you chose{many ? ". The numbers follow the order on your own page" : ""}.{" "}
           <Link href="/me/private" className="link">Open my page</Link>
         </p>
-        <AddToHome />
         <AgentPrompt ends={dayOf(WEEKS[WEEKS.length - 1].closes)} />
       </div>
     </>

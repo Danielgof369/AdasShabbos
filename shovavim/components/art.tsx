@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
-/** Illustrations. Flat shapes only, with no gradient or clip ids, so any number can share a page. */
+/** Illustrations. Flat shapes, except the glow around the bush. */
 
 /** Sky behind each week, top and horizon: it gets lighter from Shemos to Tetzaveh. */
 export const SKY = [
@@ -33,11 +33,15 @@ const BRANCHES = [-78, -56, -36, -16, 6, 26, 46, 68, 82];
 
 /** The burning bush, standing on (x, y), about 200 units tall at s = 1. Its leaves stay green. */
 function Bush({ x, y, s }: { x: number; y: number; s: number }) {
+  const glow = useId();
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      {Array.from({ length: 14 }, (_, i) => (
-        <circle key={i} cy={-85} r={250 - i * 13} fill="#ff9a5a" opacity={0.018 + i * 0.0035} />
-      ))}
+      <radialGradient id={glow}>
+        {[[0, 0.46], [0.3, 0.42], [0.5, 0.26], [0.7, 0.12], [0.85, 0.04], [1, 0]].map(([at, o]) => (
+          <stop key={at} offset={at} stopColor="#ff9a5a" stopOpacity={o} />
+        ))}
+      </radialGradient>
+      <circle cy={-85} r={270} fill={`url(#${glow})`} />
       <ellipse rx={120} ry={13} cy={4} fill="#ffb35c" opacity={0.55} />
       <Flame x={-52} y={-26} s={1.15} className="flicker" />
       <Flame x={54} y={-24} s={1.2} className="flicker flicker-b" />

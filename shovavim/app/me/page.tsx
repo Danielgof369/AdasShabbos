@@ -47,7 +47,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ new
           stays open without signing in. You’ll also find a message there to give your own AI agent, so it can remind you.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-5">
-          <form action={openQuickAction}><button className="btn">{me.quickKey ? "Open daily check-in" : "Set it up"}</button></form>
+          <form action={openQuickAction}><button className="btn">{me.quickKey ? "Open daily check-in" : "Add to my phone"}</button></form>
           {me.quickKey && (
             <form action={resetQuickAction}>
               <ConfirmSubmit className="link text-sm" message="Turn off the daily check-in page? Any icon you made will stop working.">

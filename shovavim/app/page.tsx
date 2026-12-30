@@ -88,7 +88,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-8 sm:py-24">
           <h2 className="max-w-2xl font-display text-4xl leading-tight text-balance sm:text-5xl">From the burning bush to the light of the Mishkan</h2>
           <p className="mt-4 max-w-xl text-lg text-cream/85">
-            The first letters of these parshiyos spell the name of the season. The sky gets a little lighter each week.
+            The first letters of these parshiyos spell the name of the season.
           </p>
           <ol dir="rtl" className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 sm:gap-x-6" aria-label="The weeks of Shovavim">
             {WEEKS.map((w) => {

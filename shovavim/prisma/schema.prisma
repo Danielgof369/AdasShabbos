@@ -26,7 +26,8 @@ model Person {
   firstName  String
   isChild    Boolean      @default(false)
   email      String?      @unique
-  emailOptIn Boolean      @default(true)
+  /// daily | twice | weekly | none. Null = hasn't chosen, so gets no reminders.
+  remind     String?
   /// Null = invited by a family member but hasn't chosen anything yet.
   joinedAt   DateTime?
   lastLinkAt DateTime?
@@ -94,6 +95,7 @@ model SendLog {
   personId String
   person   Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
   kind     String
+  /// The week, or for daily reminders the date as a number, e.g. 20270103
   week     Int
   sentAt   DateTime @default(now())
 

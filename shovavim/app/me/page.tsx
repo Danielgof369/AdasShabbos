@@ -3,6 +3,8 @@ import { prisma } from "@/lib/db";
 import { canManage, requireMe } from "@/lib/session";
 import { deleteMeAction, openQuickAction, resetQuickAction, signOutAction } from "@/app/actions";
 import { PageTop } from "@/components/art";
+import RemindSetting from "@/components/Remind";
+import { toRemind } from "@/lib/campaign";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 
 export const metadata = { title: "My page" };
@@ -42,7 +44,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ new
         <h2 className="font-display text-2xl text-navy">Check in from your phone</h2>
         <p className="mt-1">
           A page for your home screen that asks one thing: did you keep it today? It never shows what you chose, so it
-          stays open without signing in.
+          stays open without signing in. You’ll also find a message there to give your own AI agent, so it can remind you.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-5">
           <form action={openQuickAction}><button className="btn">{me.quickKey ? "Open daily check-in" : "Set it up"}</button></form>
@@ -55,6 +57,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ new
           )}
         </div>
       </section>
+      <RemindSetting saved={toRemind(me.remind)} />
       {separate.length > 0 && (
         <section>
           <h2 className="font-semibold text-navy">Also in the {me.family.name} family</h2>

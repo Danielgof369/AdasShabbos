@@ -19,7 +19,7 @@ CREATE TABLE "Person" (
     "firstName" TEXT NOT NULL,
     "isChild" BOOLEAN NOT NULL DEFAULT false,
     "email" TEXT,
-    "emailOptIn" BOOLEAN NOT NULL DEFAULT true,
+    "remind" TEXT,
     "joinedAt" TIMESTAMP(3),
     "lastLinkAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

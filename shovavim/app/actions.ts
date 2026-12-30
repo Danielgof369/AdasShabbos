@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { audienceFits, campaignOver, currentWeek, isShabbos, weekBlocks } from "@/lib/campaign";
+import { audienceFits, campaignOver, currentWeek, isShabbos, toRemind, weekBlocks } from "@/lib/campaign";
 import { cleanEmail, cleanName, cleanText } from "@/lib/validate";
 import { canManage, clearPerson, newToken, requireMe, setPerson } from "@/lib/session";
 import { sendInvite, sendLink, sendWelcome } from "@/lib/email";
@@ -13,6 +13,7 @@ export type SignupInput = {
   familyName: string;
   firstName: string;
   email: string;
+  remind: string | null;
   picks: Pick[];
   others: { firstName: string; isChild: boolean; email: string; picks: Pick[] }[];
 };
@@ -59,6 +60,9 @@ export async function signupAction(input: SignupInput): Promise<Result> {
   const picks = await resolvePicks(input.picks, false);
   if (!picks?.length) return { error: `Choose one to ${MAX_PICKS} things to take on.` };
 
+  const remind = toRemind(input.remind);
+  if (!remind) return { error: "Choose how often you’d like a reminder, or none." };
+
   if (!Array.isArray(input.others) || input.others.length > 12) {
     return { error: "That's more people than one signup can hold." };
   }
@@ -97,7 +101,7 @@ export async function signupAction(input: SignupInput): Promise<Result> {
         name: familyName,
         people: {
           create: [
-            { token: newToken(), firstName, email, joinedAt: now, lastLinkAt: now, commitments: { create: picks } },
+            { token: newToken(), firstName, email, remind, joinedAt: now, lastLinkAt: now, commitments: { create: picks } },
             ...others
               // Someone who already signed up on their own keeps their own page.
               .filter((o) => !o.email || !taken.has(o.email))
@@ -199,6 +203,15 @@ export async function markDayAction(commitmentId: string, day: string, kept: boo
   return { ok: "Saved" };
 }
 
+export async function setRemindAction(choice: string): Promise<Result> {
+  const me = await requireMe();
+  const remind = toRemind(choice);
+  if (!remind) return { error: "Choose one of the options." };
+  await prisma.person.update({ where: { id: me.id }, data: { remind } });
+  revalidatePath("/me", "layout");
+  return { ok: "Saved" };
+}
+
 export async function openQuickAction() {
   const me = await requireMe();
   const key = me.quickKey ?? newToken();
@@ -236,7 +249,6 @@ export async function deleteMeAction() {
 
 export async function unsubscribeAction(form: FormData) {
   const token = String(form.get("token"));
-  const on = form.get("on") === "1";
-  await prisma.person.updateMany({ where: { token }, data: { emailOptIn: on } });
+  await prisma.person.updateMany({ where: { token }, data: { remind: "none" } });
   revalidatePath(`/unsubscribe/${token}`);
 }

@@ -1,9 +1,12 @@
 import { prisma } from "@/lib/db";
-import { currentWeek, openWeeks, weekBlocks, WEEKS, SITE } from "@/lib/campaign";
+import { currentWeek, dayOf, isShabbos, openWeeks, weekBlocks, WEEKS, SITE } from "@/lib/campaign";
 import { personalLink, sendEmail } from "@/lib/email";
 import { canManage } from "@/lib/session";
 
-export type Kind = "checkin" | "midweek";
+export const KINDS = ["checkin", "midweek", "daily"] as const;
+export type Kind = (typeof KINDS)[number];
+
+const GETS: Record<Kind, string[]> = { checkin: ["weekly", "twice"], midweek: ["twice"], daily: ["daily"] };
 export type RunResult = { sent: number; failed: number; skipped: number; note?: string };
 
 /** Safe to run twice: SendLog allows one email per person, kind and week. */
@@ -12,10 +15,12 @@ export async function runReminders(kind: Kind, now = new Date()): Promise<RunRes
   const cur = currentWeek(now);
   const last = cur - 1;
   const checkinOpen = openWeeks(now).includes(last);
+  const today = dayOf(now);
+  if (isShabbos(now)) return { ...result, note: "Nothing is sent on Shabbos." };
   if (kind === "checkin" && !checkinOpen) return { ...result, note: "No check-in is open." };
   if (kind === "midweek" && cur > WEEKS.length) return { ...result, note: "The campaign is over." };
 
-  const week = kind === "checkin" ? last : cur;
+  const week = kind === "daily" ? Number(today.replaceAll("-", "")) : kind === "checkin" ? last : cur;
   const noteText = (await prisma.weekNote.findUnique({ where: { week: cur } }))?.text;
   const everyone = await prisma.person.findMany({
     include: { commitments: { where: { droppedAt: null }, include: { checkins: true } } },
@@ -23,15 +28,28 @@ export async function runReminders(kind: Kind, now = new Date()): Promise<RunRes
 
   const jobs: { person: (typeof everyone)[number]; subject: string; body: string }[] = [];
   for (const p of everyone) {
-    if (!p.email || !p.emailOptIn || !p.joinedAt) continue;
+    if (!p.email || !GETS[kind].includes(p.remind ?? "") || !p.joinedAt) continue;
+    const blocks = everyone
+      .filter((q) => canManage(p, q))
+      .flatMap((q) => q.commitments)
+      .flatMap((c) => weekBlocks(c, now));
     const waiting =
       checkinOpen &&
-      everyone
-        .filter((q) => canManage(p, q))
-        .flatMap((q) => q.commitments)
-        .some((c) => weekBlocks(c, now).some((b) => b.week === last && b.days.some((d) => d.open && d.kept === null)));
+      blocks
+        .some((b) => b.week === last && b.days.some((d) => d.open && d.kept === null));
     const link = personalLink(p.token);
-    if (kind === "checkin") {
+    if (kind === "daily") {
+      if (!blocks.some((b) => b.days.some((d) => d.day === today && d.open && d.kept === null))) {
+        result.skipped++;
+        continue;
+      }
+      const motzei = new Date(`${today}T12:00:00Z`).getUTCDay() === 6;
+      jobs.push({
+        person: p,
+        subject: motzei ? "Gut voch: your check-in" : "Your evening check-in",
+        body: `Hi ${p.firstName},\n\n${motzei ? "Friday and Shabbos can be marked now." : "Did you keep it today? It takes one tap."}\n${link}`,
+      });
+    } else if (kind === "checkin") {
       if (!waiting) {
         result.skipped++;
         continue;

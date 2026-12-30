@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { audienceFits, currentWeek, daysKept, isShabbos, openWeeks, weekBlocks, WEEKS } from "../lib/campaign";
+import { audienceFits, currentWeek, daysKept, isShabbos, openWeeks, toRemind, weekBlocks, WEEKS } from "../lib/campaign";
 import { cleanEmail, cleanName } from "../lib/validate";
 
 const at = (s: string) => new Date(`${s}-08:00`);
@@ -54,4 +54,10 @@ test("names can't carry links into emails", () => {
   assert.equal(cleanName("משה O’Brien-Levy"), "משה O’Brien-Levy");
   assert.equal(cleanEmail("a@b.com, c@d.com"), null);
   assert.equal(cleanEmail(" A@B.com "), "a@b.com");
+});
+
+test("only a listed reminder choice is accepted", () => {
+  assert.equal(toRemind("daily"), "daily");
+  assert.equal(toRemind("hourly"), null);
+  assert.equal(toRemind(undefined), null);
 });

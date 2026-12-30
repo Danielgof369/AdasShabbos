@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { campaignOver, dayOf, isShabbos, weekBlocks } from "@/lib/campaign";
+import { campaignOver, dayOf, isShabbos, weekBlocks, WEEKS } from "@/lib/campaign";
 import { PageTop } from "@/components/art";
+import AgentPrompt from "@/components/AgentPrompt";
 import AddToHome from "@/components/AddToHome";
 import DayMarks from "@/components/DayMarks";
 
@@ -65,6 +66,7 @@ export default async function Quick({ params }: Props) {
           <Link href="/me/private" className="link">Open my page</Link>
         </p>
         <AddToHome />
+        <AgentPrompt ends={dayOf(WEEKS[WEEKS.length - 1].closes)} />
       </div>
     </>
   );

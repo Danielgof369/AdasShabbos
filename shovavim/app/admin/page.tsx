@@ -62,7 +62,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     // Names and emails only. Commitments are deliberately never loaded here.
     prisma.family.findMany({
       orderBy: { name: "asc" },
-      include: { people: { select: { id: true, firstName: true, email: true, isChild: true, joinedAt: true, emailOptIn: true } } },
+      include: { people: { select: { id: true, firstName: true, email: true, isChild: true, joinedAt: true, remind: true } } },
     }),
   ]);
 
@@ -76,10 +76,10 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
       <section>
         <h2 className="font-display text-2xl text-navy">Reminders</h2>
-        <p className="mb-3 text-ink-soft">These go out by themselves on Sunday and Wednesday mornings. Nobody gets the same one twice.</p>
+        <p className="mb-3 text-ink-soft">These go out by themselves: Sunday and Wednesday mornings, and every evening but Friday for people who asked for daily. Nobody gets the same one twice.</p>
         {q.ran && <p role="status" className="card mb-3">{q.ran}</p>}
         <div className="flex flex-wrap gap-3">
-          {[["checkin", "Send check-in emails now"], ["midweek", "Send midweek emails now"]].map(([k, label]) => (
+          {[["checkin", "Send check-in emails now"], ["midweek", "Send midweek emails now"], ["daily", "Send today’s daily emails now"]].map(([k, label]) => (
             <form key={k} action={runAction}>
               <input type="hidden" name="kind" value={k} />
               <ConfirmSubmit className="btn-quiet" message="Send this email to everyone who is due for it?">{label}</ConfirmSubmit>
@@ -134,7 +134,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                 {f.people.map((p) => (
                   <li key={p.id} className="break-all">
                     {p.firstName}{p.isChild ? " (child)" : ""}{p.email ? `, ${p.email}` : ""}
-                    {p.joinedAt ? "" : ", invited"}{p.emailOptIn ? "" : ", emails off"}
+                    {p.joinedAt ? "" : ", invited"}{p.remind && p.remind !== "none" ? "" : ", no reminders"}
                   </li>
                 ))}
               </ul>

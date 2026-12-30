@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 const STEPS = [
   ["Choose one thing", "Something practical and small enough to keep. Sign up alone or bring the whole family."],
-  ["Check in each day", "One tap: did you keep it today? That works just as well for something you’re holding back from. You can put it on your phone’s home screen."],
+  ["Check in each day", "One tap: did you keep it today? That works just as well for something you’re holding back from. You can put it on your phone’s home screen, and choose how often we remind you, if at all."],
   ["Watch the week add up", "Missed a day? You have a week after Shabbos to fill it in. Check-ins rest on Shabbos."],
 ];
 const PILLAR_BG: Record<string, string> = { yisrael: "#f6a55f", bayis: "#e2725f", machshava: "#7a5bb0" };

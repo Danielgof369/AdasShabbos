@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import Picker, { type OptionLite } from "@/components/Picker";
+import { RemindChoice } from "@/components/Remind";
+import type { Remind } from "@/lib/campaign";
 import { signupAction, type Pick } from "@/app/actions";
 
 type Other = { key: number; firstName: string; isChild: boolean; email: string; picks: Pick[] };
@@ -12,6 +14,7 @@ export default function SignupForm({ options }: { options: OptionLite[] }) {
   const [email, setEmail] = useState("");
   const [picks, setPicks] = useState<Pick[]>([]);
   const [others, setOthers] = useState<Other[]>([]);
+  const [remind, setRemind] = useState<Remind | null>(null);
   const [error, setError] = useState("");
   const [busy, start] = useTransition();
 
@@ -34,6 +37,7 @@ export default function SignupForm({ options }: { options: OptionLite[] }) {
             familyName,
             firstName,
             email,
+            remind,
             picks,
             others: others.map((o) => ({ firstName: o.firstName, isChild: o.isChild, email: o.email, picks: o.picks })),
           });
@@ -65,6 +69,10 @@ export default function SignupForm({ options }: { options: OptionLite[] }) {
       <section className="card">
         <h2 className="mb-4 font-display text-2xl text-navy">What will you take on?</h2>
         <Picker options={options} isChild={false} picks={picks} onChange={setPicks} />
+      </section>
+
+      <section className="card">
+        <RemindChoice value={remind} onChange={setRemind} />
       </section>
 
       <section className="space-y-4">
@@ -110,7 +118,7 @@ export default function SignupForm({ options }: { options: OptionLite[] }) {
       {error && <p role="alert" className="error">{error}</p>}
       <button className="btn w-full text-lg" disabled={busy}>{busy ? "Signing up…" : "Sign up"}</button>
       <p className="text-center text-sm text-ink-soft">
-        We’ll email you up to twice a week until Shovavim ends. You can stop anytime.
+        You can change or stop reminders anytime.
       </p>
     </form>
   );

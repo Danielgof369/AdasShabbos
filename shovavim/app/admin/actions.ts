@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { PILLARS, WEEKS } from "@/lib/campaign";
 import { cleanText } from "@/lib/validate";
 import { grantAdmin, isAdmin, revokeAdmin } from "@/lib/session";
-import { runReminders } from "@/lib/reminders";
+import { KINDS, runReminders } from "@/lib/reminders";
 
 const lines = (v: unknown) =>
   String(v ?? "")
@@ -69,7 +69,7 @@ export async function removeFamilyAction(form: FormData) {
 
 export async function runAction(form: FormData) {
   await guard();
-  const r = await runReminders(form.get("kind") === "checkin" ? "checkin" : "midweek");
+  const r = await runReminders(KINDS.find((k) => k === form.get("kind")) ?? "midweek");
   const msg = r.note ?? `Sent ${r.sent}, skipped ${r.skipped}, failed ${r.failed}.`;
   redirect(`/admin?ran=${encodeURIComponent(msg)}`);
 }

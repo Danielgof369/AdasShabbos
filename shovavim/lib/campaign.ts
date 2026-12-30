@@ -120,6 +120,19 @@ export function daysKept(checkins: { week: number; kept: boolean }[], week: numb
   return marks.length ? marks.filter((k) => k.kept).length : undefined;
 }
 
+/** People choose how often we write. Nothing is chosen for them, and until they choose, nothing is sent. */
+export const REMIND = [
+  { id: "daily", name: "Every day", line: "In the evening, if you haven’t marked the day. Never on Shabbos." },
+  { id: "twice", name: "Twice a week", line: "Sunday, if last week has days to fill in, and a short note on Wednesday." },
+  { id: "weekly", name: "Once a week", line: "Sunday, if last week has days to fill in." },
+  { id: "none", name: "No reminders", line: "Only your personal link, when you ask for it." },
+] as const;
+export type Remind = (typeof REMIND)[number]["id"];
+
+export function toRemind(v: unknown): Remind | null {
+  return REMIND.find((r) => r.id === v)?.id ?? null;
+}
+
 export const PILLARS = [
   { id: "yisrael", name: "Kedushas Yisrael", line: "How we speak, learn, make a bracha and use our phones." },
   { id: "bayis", name: "Kedusha v’Shalom Habayis", line: "How we treat the people we live with." },
@@ -128,4 +141,19 @@ export const PILLARS = [
 
 export function audienceFits(audience: string, isChild: boolean): boolean {
   return audience === "both" || audience === (isChild ? "child" : "adult");
+}
+
+/** What a person pastes into their own AI agent. It never says what they chose. */
+export function agentPrompt(link: string, ends: string): string {
+  return `Please remind me about a private daily check-in until Shovavim ends on ${ends}.
+
+When: Sunday to Thursday at 9:00 pm, and Saturday night at 9:00 pm, Los Angeles time. Don't message me from Friday afternoon until Saturday night, because of Shabbos.
+
+What to say: "Did you keep it today?" On Saturday night, ask about Friday and Shabbos.
+
+My check-in page: ${link}
+
+Send me that link with each reminder so I can tap my answer. If you can use a web browser and I reply yes or no, you may open the page and mark that day for me. Mark only what I tell you, never guess, and tell me if it didn't save.
+
+Please don't ask what my commitment is, and don't share the link with anyone. If you can't send scheduled reminders, tell me now.`;
 }

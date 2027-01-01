@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { audienceFits, currentWeek, daysKept, isShabbos, openWeeks, toRemind, weekBlocks, WEEKS } from "../lib/campaign";
+import { splitLink } from "../lib/link";
 import { cleanEmail, cleanName } from "../lib/validate";
 
 const at = (s: string) => new Date(`${s}-08:00`);
@@ -60,4 +61,14 @@ test("only a listed reminder choice is accepted", () => {
   assert.equal(toRemind("daily"), "daily");
   assert.equal(toRemind("hourly"), null);
   assert.equal(toRemind(undefined), null);
+});
+
+test("a link in a description becomes a button, and only https counts", () => {
+  assert.deepEqual(splitLink("Sign up here: https://www.vayimaen.org/signup"), {
+    text: "Sign up here:",
+    url: "https://www.vayimaen.org/signup",
+    host: "vayimaen.org",
+  });
+  assert.deepEqual(splitLink("No link here"), { text: "No link here" });
+  assert.equal(splitLink("javascript:alert(1) http://a.com").url, undefined);
 });

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import ItemLink from "@/components/ItemLink";
+import { splitLink } from "@/lib/link";
 import { audienceFits, PILLARS } from "@/lib/campaign";
 import type { Pick } from "@/app/actions";
 
@@ -69,9 +71,10 @@ export default function Picker({
                         }} className="mt-1 size-5 shrink-0 accent-navy" />
                       <span>
                         <span className="block font-semibold text-navy">{o.title}</span>
-                        <span className="mt-0.5 block text-sm text-ink-soft">{o.detail}</span>
+                        <span className="mt-0.5 block text-sm text-ink-soft">{splitLink(o.detail).text}</span>
                       </span>
                     </label>
+                    {pick && <ItemLink detail={o.detail} />}
                     {pick && (
                       <div role="group" aria-label={`Make it specific: ${o.title}`} className="mt-3">
                         <p className="text-sm text-ink-soft">Make it specific, if you’d like. Tap one or write your own:</p>

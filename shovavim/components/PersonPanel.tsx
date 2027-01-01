@@ -1,3 +1,5 @@
+import ItemLink from "@/components/ItemLink";
+import { splitLink } from "@/lib/link";
 import { campaignOver, dayOf, daysKept, isShabbos, weekBlocks, WEEKS } from "@/lib/campaign";
 import { dropCommitmentAction } from "@/app/actions";
 import { Lamp } from "@/components/art";
@@ -34,8 +36,9 @@ export default function PersonPanel({
         return (
           <article key={c.id} className="card">
             <h3 className="font-display text-2xl text-navy">{title}</h3>
-            {c.option?.detail && <p className="mt-1 text-sm text-ink-soft">{c.option.detail}</p>}
+            {c.option?.detail && <p className="mt-1 text-sm text-ink-soft">{splitLink(c.option.detail).text}</p>}
             {c.note && <p className="mt-2 font-medium">{c.note}</p>}
+            {c.option && <ItemLink detail={c.option.detail} />}
 
             {blocks.map((b) => (
               <DayMarks key={`${b.week}-${today}`} commitmentId={c.id} block={b} today={today} />

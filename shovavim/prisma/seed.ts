@@ -42,8 +42,13 @@ const proposed: Seed[] = [
   { id: "p09", pillar: "machshava", audience: "child", title: "A screen-free hour every day", detail: "Choose an hour and find something better to do with it.", notePrompt: "Which hour?", childIdeas: ["Right after school", "After dinner", "The hour before bed"] },
 ];
 
+// Last, so the items above keep their order.
+const added: Seed[] = [
+  { id: "r12", pillar: "machshava", audience: "adult", title: "Watch a short Vayimaen video every day", detail: "Sign up by email or WhatsApp for their daily video on shemiras einayim, then watch it each day. https://www.vayimaen.org/signup", notePrompt: "When will you watch it?", ideas: ["Right after Shacharis", "With my morning coffee", "On my lunch break", "Right after dinner"] },
+];
+
 async function main() {
-  const all = [...approved.map((o) => ({ ...o, active: true })), ...proposed.map((o) => ({ ...o, active: false }))];
+  const all = [...approved.map((o) => ({ ...o, active: true })), ...proposed.map((o) => ({ ...o, active: false })), ...added.map((o) => ({ ...o, active: true }))];
   // skipDuplicates: re-running never overwrites edits made in /admin.
   const { count } = await prisma.option.createMany({
     data: all.map((o, i) => ({ ...o, sortOrder: i + 1 })),

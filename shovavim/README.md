@@ -23,6 +23,7 @@ database, its own Vercel project, its own domain.
 - Most items have tap-to-choose examples, separate for adults and children,
   editable in `/admin`. People can also write their own.
 - Rabbi Revah's 11 items are live. Nine extra ideas are hidden until switched on.
+- A web link in an item’s description is shown as a button (Vayimaen’s daily video uses this).
 
 ## Launch
 

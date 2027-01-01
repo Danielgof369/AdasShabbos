@@ -15,7 +15,7 @@ function OptionForm({ o }: { o?: Opt }) {
     <form action={saveOptionAction} className="space-y-3 pt-3">
       <input type="hidden" name="id" value={o?.id ?? ""} />
       <label className="block text-sm">Title<input name="title" required maxLength={120} defaultValue={o?.title} className="field mt-1" /></label>
-      <label className="block text-sm">Description<textarea name="detail" rows={3} maxLength={400} defaultValue={o?.detail} className="field mt-1" /></label>
+      <label className="block text-sm">Description (add a web link at the end to show it as a button)<textarea name="detail" rows={3} maxLength={400} defaultValue={o?.detail} className="field mt-1" /></label>
       <label className="block text-sm">Question for specifics (optional)<input name="notePrompt" maxLength={80} defaultValue={o?.notePrompt ?? ""} className="field mt-1" /></label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">Examples for adults, one per line<textarea name="ideas" rows={5} defaultValue={o?.ideas.join("\n")} className="field mt-1" /></label>

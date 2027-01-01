@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Family {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  people    Person[]
+}
+
+/// Anyone with their own email has their own private page. A child without an
+/// email is looked after from the parents' kids page.
+model Person {
+  id         String       @id @default(cuid())
+  token      String       @unique
+  /// Opens the home-screen check-in page, which can mark days and nothing else.
+  quickKey   String?      @unique
+  familyId   String
+  family     Family       @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  firstName  String
+  isChild    Boolean      @default(false)
+  email      String?      @unique
+  /// daily | twice | weekly | none. Null = hasn't chosen, so gets no reminders.
+  remind     String?
+  /// Null = invited by a family member but hasn't chosen anything yet.
+  joinedAt   DateTime?
+  lastLinkAt DateTime?
+  createdAt  DateTime     @default(now())
+  commitments Commitment[]
+  sends      SendLog[]
+
+  @@index([familyId])
+}
+
+model Option {
+  id        String  @id @default(cuid())
+  /// yisrael | bayis | machshava
+  pillar    String
+  title     String
+  detail    String  @default("")
+  /// Optional question for the specifics, e.g. "Which bracha?"
+  notePrompt String?
+  /// Concrete examples to tap. Children only ever see childIdeas.
+  ideas      String[] @default([])
+  childIdeas String[] @default([])
+  /// adult | child | both
+  audience  String  @default("adult")
+  sortOrder Int     @default(0)
+  active    Boolean @default(false)
+  commitments Commitment[]
+}
+
+model Commitment {
+  id          String    @id @default(cuid())
+  personId    String
+  person      Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  optionId    String?
+  option      Option?   @relation(fields: [optionId], references: [id])
+  customTitle String?
+  note        String?
+  startWeek   Int
+  droppedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  checkins    Checkin[]
+
+  @@index([personId])
+}
+
+/// One row per day marked. "Did you keep it?" fits both doing something and
+/// refraining from something. No row = that day was never marked.
+model Checkin {
+  commitmentId String
+  commitment   Commitment @relation(fields: [commitmentId], references: [id], onDelete: Cascade)
+  /// Los Angeles calendar date, e.g. 2027-01-03
+  day          String
+  week         Int
+  kept         Boolean
+  updatedAt    DateTime   @updatedAt
+
+  @@id([commitmentId, day])
+}
+
+model WeekNote {
+  week Int    @id
+  text String
+}
+
+model SendLog {
+  personId String
+  person   Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  kind     String
+  /// The week, or for daily reminders the date as a number, e.g. 20270103
+  week     Int
+  sentAt   DateTime @default(now())
+
+  @@id([personId, kind, week])
+}

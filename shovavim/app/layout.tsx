@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Assistant, Frank_Ruhl_Libre } from "next/font/google";
+import { NoNudge } from "@/components/SignupNudge";
 import { baseUrl, SITE } from "@/lib/campaign";
 import { getMe } from "@/lib/session";
 import "./globals.css";
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Link>
           </div>
         </header>
+        {me && <NoNudge />}
         <main className="flex-1">{children}</main>
         <footer className="bg-navy-deep px-4 py-10 text-center text-cream/85">
           {SITE.shul}, {SITE.city}

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { campaignOver, currentWeek, PILLARS, SITE, WEEKS } from "@/lib/campaign";
+import { getMe } from "@/lib/session";
 import { getStats } from "@/lib/stats";
+import SignupNudge from "@/components/SignupNudge";
 import { HeroScene, Lamp, PillarArt, SKY, Stars, WeekScene } from "@/components/art";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +19,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
   const { removed } = await searchParams;
   const cur = currentWeek();
   const over = campaignOver();
-  const [stats, note] = await Promise.all([
+  const [me, stats, note] = await Promise.all([
+    getMe(),
     getStats(),
     prisma.weekNote.findUnique({ where: { week: cur } }),
   ]);
@@ -49,7 +52,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
             <p className="mt-8 font-display text-2xl text-gold-soft">Shovavim is complete. Yasher koach.</p>
           ) : (
             <>
-              <Link href="/signup" className="btn mt-7 text-lg">
+              <Link href="/signup" data-signup className="btn mt-7 text-lg">
                 Choose your one thing
               </Link>
               <p className="mt-4 max-w-sm text-cream/90">
@@ -171,10 +174,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
               mention them. The shul’s admin page shows a count for each item, never who, and only once five people have chosen it. Only community totals
               are public. Parents see what they set up for their younger children.
             </p>
-            {!over && <Link href="/signup" className="btn mt-8 text-lg">Sign up</Link>}
+            {!over && <Link href="/signup" data-signup className="btn mt-8 text-lg">Sign up</Link>}
           </div>
         </div>
       </section>
+      {!over && !me && <SignupNudge />}
     </>
   );
 }
